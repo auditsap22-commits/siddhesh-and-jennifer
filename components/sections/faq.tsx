@@ -274,7 +274,7 @@ function getFaqItems(siteConfig: SiteConfig): FAQItem[] {
     {
       question: "Can I bring my child to the event?",
       answer:
-        "Yes. Children are most welcome. Our celebration is for the whole family, and we would be delighted to share the day with your little ones.",
+        "We love little ones! Children who are specifically included in our guest list are warmly welcome to celebrate with us. As we have carefully planned our guest list and seating arrangements, we kindly ask that only the guests listed on the invitation attend. Thank you for understanding and helping us make our day special.",
     },
     {
       question:

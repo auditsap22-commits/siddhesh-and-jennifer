@@ -982,7 +982,7 @@ export function Entourage() {
                 }
 
                 // Man of Honor above Best Men; Best Man names split left and right
-                if (category === "Man of Honor" || category === "Best Men") {
+                if (category === "Man of Honor" || category === "Best Man") {
                   const manOfHonor = grouped["Man of Honor"] || []
                   const bestMan = grouped["Best Man"] || []
 
@@ -1021,6 +1021,13 @@ export function Entourage() {
                       {bestMan.length > 0 && (
                         <TwoColumnLayout singleTitle="Best Man" centerContent={true}>
                           {(() => {
+                            if (bestMan.length === 1) {
+                              return (
+                                <div className="col-span-2 flex justify-center min-w-0 overflow-hidden px-0.5 sm:px-1">
+                                  <NameItem member={bestMan[0]} align="center" />
+                                </div>
+                              )
+                            }
                             const half = Math.ceil(bestMan.length / 2)
                             const left = bestMan.slice(0, half)
                             const right = bestMan.slice(half)

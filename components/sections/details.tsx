@@ -380,14 +380,28 @@ const PALETTE = {
   ivory: "#FFFFFF",
 } as const
 
-const attireGuide = [
+type AttireGuide = {
+  title: string
+  subtitle: string
+  script: string
+  /** Multiple images are shown side by side at equal height. */
+  images: { src: string; width: number; height: number; alt: string }[]
+  groups: { label: string; note?: string; description: string }[]
+}
+
+const attireGuide: AttireGuide[] = [
   {
     title: "Mother and Father",
     subtitle: "of Groom and Bride",
     script: "Let's celebrate in elegance!",
-    image: "/Details/mother-and-father.png",
-    imageAspect: "1536 / 1024",
-    alt: "Attire guide for the mother and father of the bride and groom",
+    images: [
+      {
+        src: "/Details/mother-and-father.png",
+        width: 1536,
+        height: 1024,
+        alt: "Attire guide for the mother and father of the bride and groom",
+      },
+    ],
     groups: [
       {
         label: "Mothers",
@@ -402,12 +416,48 @@ const attireGuide = [
     ],
   },
   {
+    title: "Ninong and Ninang",
+    subtitle: "Principal Sponsors",
+    script: "Let's celebrate in elegance!",
+    images: [
+      {
+        src: "/Details/Ninong.png",
+        width: 1201,
+        height: 1309,
+        alt: "Attire guide for ninong: cream Barong Tagalog with sage green, khaki, brown, or cream trousers",
+      },
+      {
+        src: "/Details/Ninang.png",
+        width: 1037,
+        height: 1517,
+        alt: "Attire guide for ninang: floor-length gowns in sage green, champagne, and dusty mauve",
+      },
+    ],
+    groups: [
+      {
+        label: "Ninong",
+        description:
+          "Our Ninongs are invited to wear a cream Barong Tagalog with Sage Green, Khaki, Brown, or Cream trousers and polished brown formal shoes.",
+      },
+      {
+        label: "Ninang",
+        description:
+          "Our Ninangs are invited to wear a floor-length gown in Sage Green, Champagne, or Dusty Mauve.",
+      },
+    ],
+  },
+  {
     title: "Bridesmaids and Groomsmen",
     subtitle: "Wedding Party",
     script: "Let's celebrate in elegance!",
-    image: "/Details/brides-and-grooms.png",
-    imageAspect: "1536 / 1024",
-    alt: "Attire guide for bridesmaids and groomsmen",
+    images: [
+      {
+        src: "/Details/brides-and-grooms.png",
+        width: 1536,
+        height: 1024,
+        alt: "Attire guide for bridesmaids and groomsmen",
+      },
+    ],
     groups: [
       {
         label: "Bridesmaids",
@@ -425,9 +475,14 @@ const attireGuide = [
     title: "Flower Girls and Flower Boys",
     subtitle: "Little Ones",
     script: "Let's celebrate in elegance!",
-    image: "/Details/flower-girls-and-flower-boys.png",
-    imageAspect: "1536 / 1024",
-    alt: "Attire guide for flower girls and flower boys",
+    images: [
+      {
+        src: "/Details/flower-girls-and-flower-boys.png",
+        width: 1536,
+        height: 1024,
+        alt: "Attire guide for flower girls and flower boys",
+      },
+    ],
     groups: [
       {
         label: "Flower Girls",
@@ -445,9 +500,14 @@ const attireGuide = [
     title: "Guests Attire",
     subtitle: "Family and Friends",
     script: "Let's celebrate in elegance!",
-    image: "/Details/guest-attire.png",
-    imageAspect: "1774 / 887",
-    alt: "Attire guide for wedding guests",
+    images: [
+      {
+        src: "/Details/guest-attire.png",
+        width: 1774,
+        height: 887,
+        alt: "Attire guide for wedding guests",
+      },
+    ],
     groups: [
       {
         label: "Ladies",
@@ -463,7 +523,7 @@ const attireGuide = [
       },
     ],
   },
-] as const
+]
 
 const dressCodeColors = [
   PALETTE.forest,
@@ -590,11 +650,9 @@ function AttireCard({
   title,
   subtitle,
   script,
-  image,
-  alt,
-  imageAspect,
+  images,
   groups,
-}: (typeof attireGuide)[number]) {
+}: AttireGuide) {
   return (
     <div className="relative group h-full">
       <div
@@ -633,15 +691,24 @@ function AttireCard({
         </div>
 
         <div className="relative flex w-full shrink-0 items-center justify-center overflow-hidden" style={{ backgroundColor: paperWash.lift }}>
-          <div className="relative w-full" style={{ aspectRatio: imageAspect }}>
-            <Image
-              src={image}
-              alt={alt}
-              fill
-              className="object-contain object-center w-full h-full transition-transform duration-700 group-hover:scale-[1.01]"
-              sizes="(max-width: 768px) 100vw, (max-width: 1280px) 80vw, 1024px"
-            />
-          </div>
+          {images.map((image) => (
+            <div
+              key={image.src}
+              className="relative min-w-0"
+              style={{
+                flex: `${image.width / image.height} 1 0%`,
+                aspectRatio: `${image.width} / ${image.height}`,
+              }}
+            >
+              <Image
+                src={image.src}
+                alt={image.alt}
+                fill
+                className="object-contain object-center w-full h-full transition-transform duration-700 group-hover:scale-[1.01]"
+                sizes="(max-width: 768px) 100vw, (max-width: 1280px) 80vw, 1024px"
+              />
+            </div>
+          ))}
         </div>
 
         <div
@@ -656,7 +723,7 @@ function AttireCard({
               >
                 {group.label}
               </p>
-              {"note" in group && group.note ? (
+              {group.note ? (
                 <p
                   className={`${cinzel.className} text-[10px] uppercase tracking-[0.14em] sm:text-[11px]`}
                   style={{ color: PALETTE.blush }}
@@ -1128,7 +1195,7 @@ export function Details() {
         <div className="mb-6 grid grid-cols-1 items-start gap-6 sm:mb-8 sm:gap-8 md:mb-10">
           <div className="mx-auto w-full max-w-5xl space-y-6 sm:space-y-8">
             {attireGuide.map((guide) => (
-              <AttireCard key={guide.image} {...guide} />
+              <AttireCard key={guide.title} {...guide} />
             ))}
 
             <div
