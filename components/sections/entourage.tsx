@@ -167,9 +167,13 @@ function CoupleRingsMark() {
   )
 }
 
-const nameStyle: React.CSSProperties = {
-  fontSize: "clamp(0.75rem, min(2.55vw, 9cqi), 1.125rem)",
-  lineHeight: 1.3,
+/**
+ * Names never wrap, so on narrow phones the font shrinks until the longest name fits its column.
+ * A column is about (50vw - 62px) wide, and a character averages about 0.47em.
+ */
+function getNameFontSize(longestNameLength: number): string {
+  const nameWidthEm = Math.max(longestNameLength, 1) * 0.47
+  return `min(calc((50vw - 62px) / ${nameWidthEm.toFixed(2)}), clamp(0.75rem, min(2.55vw, 9cqi), 1.125rem))`
 }
 
 function EntourageCoupleLabel({ groom, bride }: { groom: string; bride: string }) {
@@ -461,6 +465,14 @@ export function Entourage() {
     return grouped
   }, [entourage])
 
+  const nameFontSize = useMemo(() => {
+    const names = [
+      ...entourage.map((member) => member.name),
+      ...sponsors.flatMap((s) => [s.malePrincipalSponsor, s.femalePrincipalSponsor]),
+    ]
+    return getNameFontSize(Math.max(0, ...names.map((name) => name.trim().length)))
+  }, [entourage, sponsors])
+
   const hasParents =
     (grouped["Parents of the Groom"]?.length ?? 0) > 0 || (grouped["Parents of the Bride"]?.length ?? 0) > 0
 
@@ -510,8 +522,8 @@ export function Entourage() {
           style={{ background: `linear-gradient(to right, transparent, color-mix(in srgb, ${reminderInk.champagne} 28%, transparent), transparent)` }}
         />
         <p
-          className={`font-goudy-italic relative font-medium normal-case ${textAlign} max-w-full text-pretty break-words [overflow-wrap:anywhere]`}
-          style={{ ...nameStyle, color: palette.heading, lineHeight: 1.28 }}
+          className={`font-goudy-italic relative font-medium normal-case ${textAlign} whitespace-nowrap`}
+          style={{ fontSize: nameFontSize, color: palette.heading, lineHeight: 1.28 }}
         >
           {displayName}
         </p>
@@ -526,6 +538,21 @@ export function Entourage() {
       </div>
     )
   }
+
+  // Names in pairs, left and right of center; a leftover last name is centered
+  const renderNamePairs = (members: EntourageMember[]) =>
+    members.map((member, idx) => {
+      const isLeft = idx % 2 === 0
+      const isUnpaired = isLeft && idx === members.length - 1
+      return (
+        <div
+          key={`${idx}-${member.name}`}
+          className={`px-0.5 sm:px-1 md:px-1.5 min-w-0 overflow-hidden ${isUnpaired ? "col-span-2" : ""}`}
+        >
+          <NameItem member={member} align={isUnpaired ? "center" : isLeft ? "right" : "left"} />
+        </div>
+      )
+    })
 
   // Helper component for two-column layout wrapper
   const TwoColumnLayout = ({ 
@@ -556,10 +583,10 @@ export function Entourage() {
       <div className="mb-2 sm:mb-2.5 md:mb-3">
         <div className="grid grid-cols-2 items-start gap-x-1.5 sm:gap-x-3 md:gap-x-5 mb-2 sm:mb-2.5 md:mb-3">
           {leftTitle && (
-            <SectionTitle align="right" className="pr-0.5 sm:pr-1">{leftTitle}</SectionTitle>
+            <SectionTitle align="right" className="pr-0.5 sm:pr-1 max-[380px]:text-[2.8vw]! max-[380px]:tracking-[0.04em]!">{leftTitle}</SectionTitle>
           )}
           {rightTitle && (
-            <SectionTitle align="left" className="pl-0.5 sm:pl-1">{rightTitle}</SectionTitle>
+            <SectionTitle align="left" className="pl-0.5 sm:pl-1 max-[380px]:text-[2.8vw]! max-[380px]:tracking-[0.04em]!">{rightTitle}</SectionTitle>
           )}
         </div>
         <div className={`grid grid-cols-2 items-start gap-x-1.5 sm:gap-x-3 md:gap-x-5 gap-y-1 sm:gap-y-1.5 ${centerContent ? 'max-w-3xl mx-auto' : ''}`}>
@@ -676,7 +703,7 @@ export function Entourage() {
           <InvitationWordDeco side="left" />
           <InvitationWordDeco side="right" />
 
-          <div className="relative z-10 mx-auto w-full px-[3.15rem] py-11 sm:px-16 sm:py-14 md:px-[4.75rem] md:py-16">
+          <div className="relative z-10 mx-auto w-full px-[2.65rem] py-11 sm:px-16 sm:py-14 md:px-[4.75rem] md:py-16">
             {isLoading ? (
               <div className="flex items-center justify-center py-24 sm:py-28 md:py-32">
                 <span className={`font-goudy-italic ${ct.body}`} style={{ color: palette.body }}>
@@ -1163,27 +1190,16 @@ export function Entourage() {
                     const grpMembers = grouped[groupName] || []
                     if (grpMembers.length === 0) return null
                     return (
-                      <div key={groupName} className="mb-2 sm:mb-2.5 md:mb-3">
-                        <TwoColumnLayout singleTitle={groupName} centerContent={true}>
-                          {grpMembers.length === 2 ? (
-                            <>
-                              <div className="px-0.5 sm:px-1 md:px-1.5 min-w-0 overflow-hidden">
-                                <NameItem member={grpMembers[0]} align="right" />
-                              </div>
-                              <div className="px-0.5 sm:px-1 md:px-1.5 min-w-0 overflow-hidden">
-                                <NameItem member={grpMembers[1]} align="left" />
-                              </div>
-                            </>
-                          ) : (
-                            <div className="col-span-full">
-                              <div className="max-w-sm mx-auto flex flex-col items-center gap-0.5 sm:gap-1 md:gap-1">
-                                {grpMembers.map((member, idx) => (
-                                  <NameItem key={`${groupName}-${idx}-${member.name}`} member={member} align="center" />
-                                ))}
-                              </div>
-                            </div>
-                          )}
-                        </TwoColumnLayout>
+                      <div key={groupName} className="mb-3 sm:mb-4 md:mb-5">
+                        <p
+                          className={`${cinzel.className} ${ct.role} mb-1 text-center font-semibold uppercase leading-tight tracking-[0.14em] sm:mb-1.5 sm:tracking-[0.18em]`}
+                          style={{ color: palette.accent }}
+                        >
+                          {groupName.replace(" Sponsors", "")}
+                        </p>
+                        <div className="mx-auto grid max-w-3xl grid-cols-2 items-start gap-x-1.5 gap-y-1 sm:gap-x-3 sm:gap-y-1.5 md:gap-x-5">
+                          {renderNamePairs(grpMembers)}
+                        </div>
                       </div>
                     )
                   }
@@ -1278,6 +1294,7 @@ export function Entourage() {
                     </div>
                     <TwoColumnLayout singleTitle={category} centerContent={true}>
                       {(() => {
+                        if (members.length === 2) return renderNamePairs(members)
                         if (SINGLE_COLUMN_SECTIONS.has(category) || members.length <= 2) {
                           return (
                             <div className="col-span-full">
