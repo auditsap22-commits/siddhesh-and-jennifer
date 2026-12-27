@@ -372,7 +372,6 @@ const PALETTE = {
   pine: "#105844",
   blush: "#E6AE9A",
   petal: "#ECC7BA",
-  ivory: "#FFFFFF",
 } as const
 
 type AttireGuide = {
@@ -508,13 +507,13 @@ const attireGuide: AttireGuide[] = [
         label: "Ladies",
         note: "Casual Elegance",
         description:
-          "Ladies may wear a midi, cocktail, or maxi dress in Forest, Pine, Blush, Petal, or Ivory. We would love to see our favorite people in these shades.",
+          "Ladies may wear a midi, cocktail, or maxi dress in Forest, Pine, Blush, or Petal. We would love to see our favorite people in these shades.",
       },
       {
         label: "Gentlemen",
         note: "Polo Shirts or Long Sleeves",
         description:
-          "Gentlemen may wear a polo or long-sleeved shirt in Forest, Pine, Blush, Petal, or Ivory, paired with tailored trousers. We would love to see our favorite people in these shades.",
+          "Gentlemen may wear a polo or long-sleeved shirt in Forest, Pine, Blush, or Petal, paired with tailored trousers. We would love to see our favorite people in these shades.",
       },
     ],
   },
@@ -532,7 +531,6 @@ const dressCodePalette = [
   { name: "PINE", hex: PALETTE.pine },
   { name: "BLUSH", hex: PALETTE.blush },
   { name: "PETAL", hex: PALETTE.petal },
-  { name: "IVORY", hex: PALETTE.ivory },
 ] as const
 
 const dressCodePalettePanelStyle = {
@@ -626,7 +624,7 @@ function DressCodePaletteSwatches() {
     <div
       className="flex w-full border-t"
       role="img"
-      aria-label="Dress code color palette: Forest, Pine, Blush, Petal, Ivory"
+      aria-label="Dress code color palette: Forest, Pine, Blush, Petal"
       style={{ borderColor: "color-mix(in srgb, #c5a059 62%, transparent)" }}
     >
       {dressCodePalette.map((color, index) => (
