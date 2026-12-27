@@ -5,12 +5,7 @@ import Link from "next/link"
 import { useSiteConfig } from "@/hooks/use-site-config"
 import { GoldMonogram } from "@/components/gold-monogram"
 import StaggeredMenu from "./StaggeredMenu"
-import { Cormorant_Garamond } from "next/font/google"
-
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["400"],
-})
+import { cormorant } from "@/lib/fonts"
 
 // Palette lives in globals.css → @theme inline → --color-motif-*
 // Edit there once to update every component.

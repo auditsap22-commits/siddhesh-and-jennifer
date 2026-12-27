@@ -6,7 +6,7 @@ import { QRCodeSVG } from "qrcode.react"
 import { useSiteConfig } from "@/hooks/use-site-config"
 import Image from "next/image"
 import localFont from "next/font/local"
-import { Cinzel } from "next/font/google"
+import { cinzel } from "@/lib/fonts"
 import {
   Shirt,
   Clock,
@@ -19,11 +19,6 @@ import {
   X,
   MapPin,
 } from "lucide-react"
-
-const cinzel = Cinzel({
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
-})
 
 const theSeasons = localFont({
   src: "../../Font/Fontspring-DEMO-theseasons-reg.otf",
@@ -530,7 +525,6 @@ const dressCodeColors = [
   PALETTE.pine,
   PALETTE.blush,
   PALETTE.petal,
-  PALETTE.ivory,
 ] as const
 
 const dressCodePalette = [

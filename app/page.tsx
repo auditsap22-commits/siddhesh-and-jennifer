@@ -234,7 +234,7 @@ export default function Home() {
               <WeddingTimeline />
               <Entourage />
               <GuestList />
-              <BookOfGuests />
+              {/*<BookOfGuests />*/}
               {/* <PrincipalSponsors /> */}
               <WeddingPlaylist />
               <FAQ />

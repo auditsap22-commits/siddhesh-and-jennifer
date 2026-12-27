@@ -4,14 +4,9 @@ import { useState, useEffect } from "react"
 import { RefreshCw } from "lucide-react"
 import localFont from "next/font/local"
 import Image from "next/image"
-import { Cinzel } from "next/font/google"
+import { cinzel } from "@/lib/fonts"
 import { useSiteConfig } from "@/hooks/use-site-config"
 import { layeredSectionTitleSize, sectionType } from "@/lib/section-typography"
-
-const cinzel = Cinzel({
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
-})
 
 const theSeasons = localFont({
   src: "../../Font/Fontspring-DEMO-theseasons-reg.otf",

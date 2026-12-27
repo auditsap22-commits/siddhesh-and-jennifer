@@ -68,7 +68,7 @@ export async function GET() {
       status: guest.status || 'pending',
       addedBy: guest.addedBy || '',
       createdAt: guest.createdAt || new Date().toISOString(),
-      updatedAt: guest.updatedAt || new Date().toISOString(),
+      updatedAt: guest.updatedAt || '',
     })) : []
 
     return NextResponse.json(normalizedData, { status: 200 })

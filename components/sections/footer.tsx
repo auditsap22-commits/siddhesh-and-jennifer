@@ -7,12 +7,7 @@ import { Instagram, Twitter, Facebook, Music2 } from "lucide-react"
 import Image from "next/image"
 import { useSiteConfig } from "@/hooks/use-site-config"
 import { sectionType } from "@/lib/section-typography"
-import { Cinzel } from "next/font/google"
-
-const cinzel = Cinzel({
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
-})
+import { cinzel } from "@/lib/fonts"
 
 const theSeasons = localFont({
   src: "../../Font/Fontspring-DEMO-theseasons-reg.otf",
@@ -385,7 +380,7 @@ export function Footer() {
                   {coupleDisplayName}
                 </h3>
                 <div className="space-y-3 sm:space-y-4">
-                  <DetailRow label="Wedding Date" value={ceremonyDate} />
+                  <DetailRow label="Wedding Date" value={`${siteConfig.ceremony.day}, ${ceremonyDate}`} />
                   {/* <DetailRow label="Venue" value={toTitleCase(ceremonyVenue)} /> */}
                 </div>
               </div>

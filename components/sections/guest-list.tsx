@@ -18,15 +18,10 @@ import {
   UserPlus,
   Users,
 } from "lucide-react"
-import { Cinzel } from "next/font/google"
+import { cinzel, greatVibes } from "@/lib/fonts"
 import localFont from "next/font/local"
 import { useSiteConfig } from "@/hooks/use-site-config"
 import { modalTitleSize, sectionType, welcomeTitleSize } from "@/lib/section-typography"
-
-const cinzel = Cinzel({
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
-})
 
 const theSeasons = localFont({
   src: "../../Font/Fontspring-DEMO-theseasons-reg.otf",
@@ -96,6 +91,45 @@ const buttonStyle = {
   boxShadow: "0 10px 24px color-mix(in srgb, #093327 28%, transparent)",
 } as const
 
+/**
+ * The Seasons (demo) swaps punctuation, digits and accented letters for a placeholder mark,
+ * so anything outside A–Z is rendered in Cinzel instead.
+ */
+function DisplayText({ children }: { children: string }) {
+  return (
+    <>
+      {children
+        .normalize("NFC")
+        .split(/([^A-Za-z\s]+)/)
+        .map((part, index) =>
+          index % 2 === 1 ? (
+            <span key={index} className={cinzel.className}>
+              {part}
+            </span>
+          ) : (
+            part
+          ),
+        )}
+    </>
+  )
+}
+
+/** Names with special characters (ñ, é, periods…) switch fully to Great Vibes so the script stays uniform. */
+function scriptFontFor(text: string) {
+  return /[^A-Za-z\s]/.test(text.normalize("NFC")) ? greatVibes.className : aboveTheBeyond.className
+}
+
+function formatResponseDate(value: string) {
+  const date = new Date(value)
+  if (!value || Number.isNaN(date.getTime())) return ""
+  return date.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    timeZone: "Asia/Manila",
+  })
+}
+
 interface ApiGuest {
   id: string | number
   name: string
@@ -123,6 +157,7 @@ interface Guest {
   Message: string
   Status: string
   AllowedGuests: number
+  RespondedAt: string
   Companions?: Array<{ name: string; relationship: string }>
 }
 
@@ -293,6 +328,7 @@ export function GuestList() {
           Message: guest.message || "",
           Status: guest.status || "pending",
           AllowedGuests: guest.allowedGuests || 1,
+          RespondedAt: guest.updatedAt || "",
           Companions: Array.isArray(guest.companions) ? guest.companions : [],
         }))
       
@@ -387,6 +423,14 @@ export function GuestList() {
       // Show success and close modal after delay
       setSuccess("Thank you for your response!")
       setHasResponded(true)
+      setSelectedGuest({
+        ...selectedGuest,
+        RSVP: formData.RSVP,
+        Status: status,
+        Message: formData.Message,
+        Companions: companions,
+        RespondedAt: new Date().toISOString(),
+      })
       
       // Trigger event to refresh Book of Guests
       window.dispatchEvent(new Event("rsvpUpdated"))
@@ -468,6 +512,8 @@ export function GuestList() {
     setError(null)
     setRequestSuccess(null)
   }
+
+  const isAttending = selectedGuest?.RSVP === "Yes"
 
   return (
     <section
@@ -699,16 +745,14 @@ export function GuestList() {
 
             {/* Modal Header */}
             <div className="relative flex-shrink-0 px-4 pb-4 pt-5 text-center sm:px-6 sm:pb-5 sm:pt-6">
-              {!hasResponded && (
-                <button
-                  onClick={handleCloseModal}
-                  className="absolute right-2 top-2 rounded-full p-1 transition-colors hover:bg-black/5 sm:right-3 sm:top-3 sm:p-1.5"
-                  style={{ color: palette.heading }}
-                  aria-label="Close"
-                >
-                  <X className="h-4 w-4 sm:h-5 sm:w-5" />
-                </button>
-              )}
+              <button
+                onClick={handleCloseModal}
+                className="absolute right-2 top-2 rounded-full p-1 transition-colors hover:bg-black/5 sm:right-3 sm:top-3 sm:p-1.5"
+                style={{ color: palette.heading }}
+                aria-label="Close"
+              >
+                <X className="h-4 w-4 sm:h-5 sm:w-5" />
+              </button>
 
               <div className="mx-auto mb-4 flex items-center justify-center gap-1.5 sm:mb-5">
                 <span className="h-px w-6 sm:w-10" style={dividerLineStyle} />
@@ -726,14 +770,13 @@ export function GuestList() {
                 }
               >
                 <span
-                  className={`${theSeasons.className} block uppercase leading-[0.78] tracking-[0.08em] min-[400px]:tracking-[0.11em] sm:tracking-[0.13em] pb-1 sm:pb-1.5`}
-                  style={{ fontSize: "var(--title-size)", color: palette.heading }}
+                  className={`${theSeasons.className} block uppercase ${hasResponded ? "leading-[1.1]" : "leading-[0.78]"} tracking-[0.08em] min-[400px]:tracking-[0.11em] sm:tracking-[0.13em] pb-1 sm:pb-1.5`}
+                  style={{ fontSize: hasResponded ? "clamp(1.2rem, 6.4cqi, 1.75rem)" : "var(--title-size)", color: palette.heading }}
                 >
-                  You are Invited
+                  <DisplayText>{hasResponded ? "Thank You for Responding!" : "You are Invited"}</DisplayText>
                 </span>
                 <span
-                  aria-hidden
-                  className={`${aboveTheBeyond.className} mx-auto block w-fit max-w-full px-1 leading-[0.88] sm:leading-[0.9] mt-2 sm:mt-2.5 md:mt-3`}
+                  className={`${scriptFontFor(selectedGuest?.Name ?? "")} mx-auto block w-fit max-w-full px-1 leading-[0.88] sm:leading-[0.9] mt-2 sm:mt-2.5 md:mt-3`}
                   style={{
                     fontSize: "var(--script-size)",
                     color: palette.accent,
@@ -743,101 +786,112 @@ export function GuestList() {
                 </span>
               </h3>
 
-              <p
-                className={`font-goudy-italic mx-auto mt-4 max-w-md sm:mt-5 ${sectionType.textSnug}`}
-                style={{ color: palette.body }}
-              >
-                Hello <span style={{ color: palette.heading }}>{selectedGuest?.Name}</span>, you are
-                invited to our wedding!
-              </p>
-              <p
-                className={`font-goudy-italic mx-auto mt-2 ${sectionType.text}`}
-                style={{ color: palette.body }}
-              >
-                We&apos;ve reserved{" "}
-                <span className="font-semibold" style={{ color: palette.accent }}>
-                  {selectedGuest?.AllowedGuests || 1}
-                </span>{" "}
-                {selectedGuest?.AllowedGuests === 1 ? "seat" : "seats"} for you.
-              </p>
+              {!hasResponded && (
+                <>
+                  <p
+                    className={`font-goudy-italic mx-auto mt-4 max-w-md sm:mt-5 ${sectionType.textSnug}`}
+                    style={{ color: palette.body }}
+                  >
+                    Hello <span style={{ color: palette.heading }}>{selectedGuest?.Name}</span>, you are
+                    invited to our wedding!
+                  </p>
+                  <p
+                    className={`font-goudy-italic mx-auto mt-2 ${sectionType.text}`}
+                    style={{ color: palette.body }}
+                  >
+                    We&apos;ve reserved{" "}
+                    <span className="font-semibold" style={{ color: palette.accent }}>
+                      {selectedGuest?.AllowedGuests || 1}
+                    </span>{" "}
+                    {selectedGuest?.AllowedGuests === 1 ? "seat" : "seats"} for you.
+                  </p>
+                </>
+              )}
             </div>
 
             {/* Modal Content */}
             <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 sm:px-6 sm:pb-5 md:px-7 md:pb-6">
                 {hasResponded ? (
-                  <div className="py-3 text-center sm:py-4 md:py-6">
-                    <div
-                      className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-full sm:mb-4 sm:h-14 sm:w-14 md:h-16 md:w-16"
-                      style={{ backgroundColor: C.navy }}
-                    >
-                      <CheckCircle className="h-6 w-6 sm:h-7 sm:w-7 md:h-8 md:w-8" style={{ color: C.paper }} />
-                    </div>
-                    <h4
-                      className={`${theSeasons.className} mb-2 uppercase tracking-[0.12em] sm:text-lg md:text-xl ${sectionType.subheader}`}
-                      style={{ color: palette.heading }}
-                    >
-                      Thank You for Responding!
-                    </h4>
+                  <div className="pb-2 text-center">
                     <p
-                      className={`font-goudy-italic mb-4 px-2 ${sectionType.text}`}
+                      className={`font-goudy-italic mx-auto mb-5 max-w-sm ${sectionType.textRelaxed}`}
                       style={{ color: palette.body }}
                     >
-                      We&apos;ve received your RSVP and look forward to celebrating with you!
+                      {isAttending
+                        ? "We\u2019ve received your RSVP and look forward to celebrating with you!"
+                        : "We\u2019ve received your RSVP. We\u2019ll miss you, and we appreciate you letting us know."}
                     </p>
-                    <div
-                      className="space-y-2.5 rounded-lg border p-3 sm:space-y-3 sm:p-4"
-                      style={innerSurfaceStyle}
-                    >
-                      <div className="mb-1.5 flex items-center justify-center gap-2 sm:mb-2">
-                        {selectedGuest?.RSVP === "Yes" && (
-                          <>
-                            <CheckCircle className="h-4 w-4 text-green-600 sm:h-5 sm:w-5" />
-                            <span className="font-goudy-italic text-xs font-semibold text-green-600 sm:text-sm">
-                              You&apos;re Attending!
-                            </span>
-                          </>
+
+                    <div className="overflow-hidden rounded-xl border" style={innerSurfaceStyle}>
+                      <div
+                        className="flex items-center justify-center gap-2 px-4 py-3"
+                        style={{ backgroundColor: isAttending ? C.navy : "#7a2e2e", color: C.paper }}
+                      >
+                        {isAttending ? (
+                          <CheckCircle className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" aria-hidden />
+                        ) : (
+                          <XCircle className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" aria-hidden />
                         )}
-                        {selectedGuest?.RSVP === "No" && (
-                          <>
-                            <XCircle className="h-4 w-4 text-red-600 sm:h-5 sm:w-5" />
-                            <span className="font-goudy-italic text-xs font-semibold text-red-600 sm:text-sm">
-                              Unable to Attend
-                            </span>
-                          </>
-                        )}
+                        <span className={`${cinzel.className} ${sectionType.label} font-semibold uppercase tracking-[0.14em]`}>
+                          {isAttending ? "Joyfully Attending" : "Unable to Attend"}
+                        </span>
                       </div>
-                      {selectedGuest?.RSVP === "Yes" && (
-                        <div className="rounded-lg border p-2.5 sm:p-3" style={innerSurfaceStyle}>
-                          <div className="text-center">
-                            <p
-                              className={`font-goudy-italic mb-1 ${sectionType.label} font-medium`}
-                              style={{ color: palette.label }}
-                            >
-                              Number of Guests
-                            </p>
-                            <p
-                              className={`${theSeasons.className} text-lg sm:text-xl md:text-2xl`}
-                              style={{ color: palette.heading }}
-                            >
-                              {selectedGuest.AllowedGuests || 1}
-                            </p>
-                          </div>
-                        </div>
-                      )}
-                      {selectedGuest && selectedGuest.Message && selectedGuest.Message.trim() !== "" && (
-                        <div className="border-t pt-2" style={{ borderColor: innerSurfaceStyle.borderColor }}>
+
+                      <div className="px-4 py-4 sm:px-5">
+                        <p
+                          className={`${cinzel.className} ${sectionType.label} uppercase tracking-[0.16em]`}
+                          style={{ color: palette.label }}
+                        >
+                          You confirmed your RSVP
+                        </p>
+                        <dl className="mt-2">
+                          {[
+                            { label: "Name", value: selectedGuest?.Name ?? "" },
+                            { label: "Date", value: formatResponseDate(selectedGuest?.RespondedAt ?? "") },
+                            {
+                              label: "Seats",
+                              value: isAttending ? String(selectedGuest?.AllowedGuests || 1) : "",
+                            },
+                          ]
+                            .filter((row) => row.value)
+                            .map((row) => (
+                              <div
+                                key={row.label}
+                                className="flex items-baseline justify-between gap-4 border-b py-2.5 last:border-b-0 last:pb-0"
+                                style={{ borderColor: `color-mix(in srgb, ${C.gold} 35%, transparent)` }}
+                              >
+                                <dt className={`font-goudy-italic shrink-0 ${sectionType.text}`} style={{ color: palette.label }}>
+                                  {row.label}
+                                </dt>
+                                <dd
+                                  className={`${cinzel.className} min-w-0 break-words text-right font-semibold ${sectionType.text}`}
+                                  style={{ color: palette.heading }}
+                                >
+                                  {row.value}
+                                </dd>
+                              </div>
+                            ))}
+                        </dl>
+                        {selectedGuest?.Message?.trim() && (
                           <p
-                            className={`font-goudy-italic px-1 ${sectionType.label} italic`}
-                            style={{ color: palette.body }}
+                            className={`font-goudy-italic mt-3 break-words border-t pt-3 ${sectionType.text}`}
+                            style={{ color: palette.body, borderColor: goldLine }}
                           >
                             &ldquo;{selectedGuest.Message}&rdquo;
                           </p>
-                        </div>
-                      )}
+                        )}
+                      </div>
                     </div>
+
+                    <p
+                      className={`font-goudy-italic mx-auto mt-5 max-w-sm ${sectionType.textRelaxed}`}
+                      style={{ color: palette.body }}
+                    >
+                      Wish to change your RSVP? Please message the couple.
+                    </p>
                     <button
                       onClick={handleCloseModal}
-                      className={`${cinzel.className} mt-4 rounded-sm border px-6 py-2.5 ${sectionType.label} font-semibold uppercase tracking-[0.2em] shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md sm:mt-5 sm:px-8 sm:py-3 md:mt-6`}
+                      className={`${cinzel.className} mt-4 w-full rounded-sm border px-6 py-3 ${sectionType.label} font-semibold uppercase tracking-[0.2em] transition-all duration-300 hover:-translate-y-0.5`}
                       style={buttonStyle}
                     >
                       Close

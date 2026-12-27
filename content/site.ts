@@ -41,7 +41,7 @@ export const siteConfig = {
   },
   details: {
     rsvp: {
-      deadline: "November 15, 2026",
+      deadline: "January 5, 2027",
       coordinator: "Juvy / Jayson",
       phone: "to be announced",
     },
@@ -74,7 +74,7 @@ export const siteConfig = {
   },
   ceremony: {
     location: "Diocesan Shrine and Parish of San Miguel Arcangel", ///Rangie’s Villa San Miguel Bulacan
-    venue: "138 Buencamino Street, San Miguel, Bulacan", ///428, San Miguel, Bulacan
+    venue: "De Leon Street corner Libertad Street, Barangay Poblacion, San Miguel, Bulacan", ///428, San Miguel, Bulacan
     map: "https://maps.app.goo.gl/k7gTuNrqw9h4Jids9", ///https://maps.app.goo.gl/M7rXu8JYMWFPjaBW7
     date: "January 30, 2027",
     day: "Saturday",

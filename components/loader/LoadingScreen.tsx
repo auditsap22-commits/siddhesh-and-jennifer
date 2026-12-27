@@ -3,15 +3,9 @@
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { motion, useReducedMotion } from 'motion/react';
-import { Cormorant_Garamond } from 'next/font/google';
+import { cormorant } from '@/lib/fonts';
 import { useSiteConfig } from '@/hooks/use-site-config';
 import './loading-screen.css';
-
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  style: ['normal', 'italic'],
-});
 
 interface LoadingScreenProps {
   onComplete: () => void;

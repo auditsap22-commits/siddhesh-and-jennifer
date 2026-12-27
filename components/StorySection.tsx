@@ -2,19 +2,13 @@
 
 import React, { useEffect, useRef, useState } from "react"
 import localFont from "next/font/local"
-import { Cormorant_Garamond } from "next/font/google"
+import { cormorant } from "@/lib/fonts"
 import Image from "next/image"
 
 const theSeasons = localFont({
   src: "../Font/Fontspring-DEMO-theseasons-reg.otf",
   display: "swap",
   variable: "--font-the-seasons",
-})
-
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
 })
 
 const storyInk = {

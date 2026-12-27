@@ -2,13 +2,8 @@ import MasonryGallery from "@/components/masonry-gallery"
 import { getSiteConfig } from "@/lib/site-config"
 import { fetchGalleryImages } from "@/lib/fetch-gallery-images"
 import localFont from "next/font/local"
-import { Cinzel } from "next/font/google"
+import { cinzel } from "@/lib/fonts"
 import { Camera } from "lucide-react"
-
-const cinzel = Cinzel({
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
-})
 
 const theSeasons = localFont({
   src: "../../Font/Fontspring-DEMO-theseasons-reg.otf",

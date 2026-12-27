@@ -2,15 +2,9 @@
 
 import { useEffect, useState } from "react"
 import Image from "next/image"
-import { Cormorant_Garamond } from "next/font/google"
+import { cormorant } from "@/lib/fonts"
 import { siteConfig } from "@/content/site"
 import "./hero.css"
-
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
-})
 
 const DECO = {
   tl: "/decoration/left-top-decoration.png",

@@ -12,7 +12,7 @@ import {
   Sparkles,
 } from "lucide-react"
 import localFont from "next/font/local"
-import { Cinzel, Cormorant_Garamond } from "next/font/google"
+import { cinzel, cormorant } from "@/lib/fonts"
 import { useSiteConfig } from "@/hooks/use-site-config"
 import { LoadingScreen } from "@/components/loader/LoadingScreen"
 import { getRoleSingular } from "@/lib/proposal-roles"
@@ -24,17 +24,6 @@ import type { ProposalRole, ProposalResponse } from "@/lib/proposal-types"
 const Silk = dynamic(() => import("@/components/silk"), { ssr: false })
 
 const SILK_COLOR = "#105844"
-
-const cinzel = Cinzel({
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
-})
-
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
-})
 
 const theSeasons = localFont({
   src: "../Font/Fontspring-DEMO-theseasons-reg.otf",
