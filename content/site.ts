@@ -273,7 +273,7 @@ Now, as they prepare to say yes before God and the people they love most, Cather
     googleDriveLink:
       "https://drive.google.com/drive/folders/1V9Ax3kXmixCQrfVjmA_pt_LJUBNWMNRd?usp=sharing",
     albumQR: "/QR/AlbumQR.png",
-    hashtag: ["#JENfoundSIDDestiny"],
+    hashtag: ["#JENfoundherSIDestiny"],
     instructions: "Please scan this QR Code and upload the photos and videos you have taken during our wedding reception. We are delighted to see your snaps too!",
   },
   accommodation: {

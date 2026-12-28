@@ -28,6 +28,19 @@ const C = {
   paper: "#fff9f0",
 } as const
 
+/** Bolds the couple's names (JEN, SID) inside the hashtag */
+function renderHashtag(hashtag: string) {
+  return hashtag.split(/(JEN|SID)/).map((part, i) =>
+    part === "JEN" || part === "SID" ? (
+      <strong key={i} className="font-extrabold">
+        {part}
+      </strong>
+    ) : (
+      part
+    )
+  )
+}
+
 const goldLine = `color-mix(in srgb, ${C.gold} 62%, transparent)`
 const outsideInk = {
   text: "#ffffff",
@@ -452,7 +465,7 @@ export function SnapShare() {
                         color: copiedHashtagIndex === index ? palette.accent : palette.body,
                       }}
                     >
-                      {hashtag}
+                      {renderHashtag(hashtag)}
                     </span>
                     <span
                       className={`${cinzel.className} flex flex-shrink-0 items-center gap-1 whitespace-nowrap ${sectionType.label} font-semibold uppercase tracking-wider`}
